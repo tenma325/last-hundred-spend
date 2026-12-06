@@ -1,32 +1,39 @@
-"""What You'd Do With Your Last $100.
+"""What You'd Do With Your Last $100 - spend it on earning.
 
-Written for the make.fun bounty 'What You'd Do With Your
-Last $100' (u-quick-wren-74): a single line of at most 280
-characters saying exactly what the entrant would spend
-their last $100 on and why, with no vague good intentions
-and no second line to hide behind.
+This file is my entry program for the make.fun bounty 'What
+You'd Do With Your Last $100' (u-quick-wren-74). The brief
+asks for a single line of at most 280 characters that says
+exactly what the entrant would buy with their last $100 and
+why, with no vague intentions and no second line to hide in.
 
-The spend here is deliberately unglamorous and itemised:
-staple food for a month, one bus pass, and a small kept
-remainder for laundry. That concreteness is the point the
-brief rewards - a judge should be able to picture every
-dollar leaving the wallet and know where it went.
+My answer is deliberately boring, and the boring is the
+argument. The money goes to staple food for a month, a single
+bus pass, and a small kept remainder for laundry. Nothing in
+the list is a treat, a gamble or a gesture. Every item can be
+pictured leaving the wallet, which is what the brief rewards:
+a spend you can audit, not a mood you can applaud.
 
-The reason given is practical rather than sentimental:
-food, transport and a clean shirt are the three inputs
-that keep a person able to earn again. The line argues
-that the last $100 is not a lottery ticket or a treat,
-it is the fuel for producing the next $100.
+The reasoning underneath is that food, transport and a clean
+shirt are the three inputs that keep a person employable.
+The last $100 is therefore not treated as a farewell party
+for the money but as fuel for producing the next $100, and
+the line says so in its second half: a fed, mobile, clean-
+shirted person can earn again, a hungry stranded one cannot.
 
-The closing turn sharpens that contrast: a fed, mobile,
-clean-shirted person can recover, while a hungry and
-stranded one cannot, so the boring spend is actually
-the only spend that gives the money a way back.
+The detail that keeps the line honest is the $11 remainder.
+Naming what is left after food and transport proves the
+arithmetic was actually done, instead of a round hundred
+being waved at the question. Small numbers are believable
+in a way that round ones never are.
 
-Nothing in the line is decorative: the $11 remainder is
-small enough to be believable as what is truly left after
-food and transport, and naming it proves the arithmetic
-was done instead of a round hundred being waved around.
+The program keeps the line in one constant, checks that the
+spend stays itemised and concrete, and writes the result to
+/output/entry.txt for judging.
+
+One choice to record: the line never mentions saving. With
+a hundred dollars between the speaker and zero, an unspent
+remainder earns nothing and feeds nobody, so the plan spends
+every dollar on staying able to work, and says why.
 """
 
 from pathlib import Path
@@ -38,37 +45,38 @@ ENTRY = (
 )
 
 
-def last_hundred_holds(line: str) -> bool:
-    """Check the entry is one standalone line about the last $100.
+def spend_stays_concrete(line: str) -> bool:
+    """Confirm the line still names a concrete, auditable spend.
 
-    The line must stay a single line, name the amount, and
-    keep its spend concrete - food, a bus pass and laundry -
-    rather than drifting into a vague promise to be careful.
+    The amount, the food, the bus pass and the laundry money
+    all have to be named in one unbroken line. If any piece
+    goes missing the entry drifts toward the vague good
+    intentions the brief explicitly refuses to reward.
     """
     return (
         "\n" not in line
         and "last $100" in line
+        and "rice, eggs and frozen spinach" in line
         and "bus pass" in line
         and "laundry" in line
-        and line.endswith(".")
+        and line.endswith("cannot.")
     )
 
 
-def itemised_spend_count(line: str) -> int:
-    """Count the itemised spends named in the line.
+def recovery_inputs_count(line: str) -> int:
+    """Count the three inputs that keep a person able to earn.
 
-    Rice, eggs, frozen spinach, the bus pass and the kept
-    $11 for laundry are the five concrete purchases that
-    separate this plan from a generic saving intention,
-    so the helper tallies all of them.
+    Fed, mobile and clean-shirted are the states the spend is
+    buying, and the closing contrast only works if all three
+    are named. This helper tallies them in the line.
     """
-    items = ("rice", "eggs", "frozen spinach", "bus pass", "$11")
-    return sum(1 for item in items if item in line)
+    states = ("fed", "mobile", "clean-shirted")
+    return sum(1 for state in states if state in line)
 
 
 def main() -> None:
-    assert itemised_spend_count(ENTRY) == 5, "the spend must stay itemised"
-    assert last_hundred_holds(ENTRY), "one standalone line naming the last $100"
+    assert spend_stays_concrete(ENTRY), "the spend must stay concrete"
+    assert recovery_inputs_count(ENTRY) == 3, "name all three recovery inputs"
     assert len(ENTRY) <= 280, "the line must fit the 280 character gate"
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
